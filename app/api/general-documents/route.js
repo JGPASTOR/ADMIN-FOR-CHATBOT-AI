@@ -96,6 +96,39 @@ export async function POST(request) {
             [safeFilename, originalName, ext, file.size, `/uploads/${safeFilename}`, JSON.stringify(extractedData)]
         );
 
+        // ── Forward extracted text to AI Engine RAG pipeline (non-blocking) ──
+        const rawText =
+            extractedData.text ||
+            (extractedData.sheets ? JSON.stringify(extractedData.sheets) : '');
+
+        let ragWarning = null;
+        if (rawText) {
+            const aiEngineUrl = process.env.AI_ENGINE_URL || 'http://127.0.0.1:8000';
+            try {
+                // Call ingest async (don't await deeply if we don't need to block UI)
+                // We'll await it with a timeout to catch obvious errors, but we don't fail upload if AI fails
+                const ragRes = await fetch(`${aiEngineUrl}/api/rag/ingest`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: originalName, text: rawText }),
+                    signal: AbortSignal.timeout(15_000), // Reduce from 60s to 15s to avoid freezing UI
+                });
+
+                if (!ragRes.ok) {
+                    const errBody = await ragRes.text();
+                    ragWarning = `AI Engine returned ${ragRes.status}: ${errBody}`;
+                    console.warn('[RAG Ingest] Warning:', ragWarning);
+                } else {
+                    const ragData = await ragRes.json();
+                    console.log(`[RAG Ingest] OK — ${ragData.chunks_added ?? 'N/A'} chunks added for '${originalName}'.`);
+                }
+            } catch (ragErr) {
+                // Ignore timeout or connection refused errors quietly so it doesn't break upload
+                ragWarning = `Could not reach AI Engine: ${ragErr.message}`;
+                console.warn('[RAG Ingest] Warning:', ragWarning);
+            }
+        }
+
         return NextResponse.json({
             success: true,
             data: {
@@ -104,7 +137,8 @@ export async function POST(request) {
                 original_name: originalName,
                 file_type: ext,
                 file_size: file.size,
-            }
+            },
+            rag_warning: ragWarning,  // null if AI Engine ingestion succeeded
         });
     } catch (err) {
         console.error('Upload error:', err);

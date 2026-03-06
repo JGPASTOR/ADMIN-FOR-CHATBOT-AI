@@ -19,3 +19,11 @@ Running a Node.js fetch script to hit the seed API
 Writing an offline Node.js script to insert documents directly to MySQL
 Executing the offline Node.js seed script to perform the inserts
 Verifying the offline sync and cleaning up the script
+
+
+commit and push my changes in GitHub:
+
+git status
+git add .
+git commit -m 'comment here'
+git push

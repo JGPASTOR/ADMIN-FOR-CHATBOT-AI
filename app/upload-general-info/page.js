@@ -98,13 +98,13 @@ export default function UploadGeneralInfoPage() {
                     onDrop={onDrop}
                     onClick={() => !uploading && fileRef.current?.click()}
                     style={{
-                        border: `2px dashed ${dragOver ? 'var(--primary)' : '#cbd5e1'}`,
+                        border: `2px dashed ${dragOver ? 'var(--primary)' : '#14D62E'}`,
                         borderRadius: 14,
                         padding: '40px 24px',
                         textAlign: 'center',
                         marginBottom: 24,
                         cursor: uploading ? 'wait' : 'pointer',
-                        background: dragOver ? 'rgba(34,197,94,0.06)' : '#fafbfc',
+                        background: dragOver ? 'rgba(34,197,94,0.06)' : '#FFFFFF',
                         transition: 'all 0.25s ease',
                         boxShadow: dragOver ? '0 0 0 4px rgba(34,197,94,0.1)' : 'none',
                     }}
@@ -198,7 +198,7 @@ export default function UploadGeneralInfoPage() {
                                                 fontSize: 11, fontWeight: 600, textDecoration: 'none', cursor: 'pointer',
                                             }}>View</Link>
                                             <button onClick={() => handleDelete(doc.id, doc.original_name)} style={{
-                                                padding: '5px 12px', borderRadius: 6, background: '#fee2e2', color: '#dc2626',
+                                                padding: '5px 12px', borderRadius: 6, background: '#dc2626', color: '#fff',
                                                 fontSize: 11, fontWeight: 600, border: 'none', cursor: 'pointer',
                                             }}>Delete</button>
                                         </div>
