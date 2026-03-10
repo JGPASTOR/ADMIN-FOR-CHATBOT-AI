@@ -23,9 +23,16 @@ async function parseFile(buffer, ext) {
     }
 
     if (ext === 'pdf') {
-        const pdfParse = (await import('pdf-parse')).default;
-        const data = await pdfParse(buffer);
-        return { type: 'pdf', text: data.text, pages: data.numpages };
+        const pdfModule = await import('pdf-parse');
+        let PDFParseClass = pdfModule.default || pdfModule;
+        if (typeof PDFParseClass !== 'function' && PDFParseClass.PDFParse) {
+            PDFParseClass = PDFParseClass.PDFParse;
+        }
+
+        const parser = new PDFParseClass({ data: buffer });
+        const data = await parser.getText();
+        await parser.destroy();
+        return { type: 'pdf', text: data.text, pages: data.total || data.numpages || 0 };
     }
 
     return { type: 'unknown', text: '' };

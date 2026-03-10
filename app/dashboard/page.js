@@ -23,7 +23,7 @@ export default function DashboardPage() {
 
     return (
         <>
-            <Header title="Dashboard" subtitle="Overview of document tracking activity" />
+            <Header title="Dashboard" />
             <main style={{ padding: '28px 28px', flex: 1 }}>
 
                 {/* Stats */}

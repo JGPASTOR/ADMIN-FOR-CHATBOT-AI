@@ -51,7 +51,7 @@ export default function OfficesPage() {
 
     return (
         <>
-            <Header title="Offices" subtitle="Manage office records for document routing" />
+            <Header title="Offices" />
             <main style={{ padding: '28px 28px', flex: 1 }}>
 
                 {/* Toolbar */}

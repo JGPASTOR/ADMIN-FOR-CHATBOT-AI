@@ -28,13 +28,33 @@ export async function GET(request, { params }) {
 export async function DELETE(request, { params }) {
     try {
         const { id } = await params;
-        const [rows] = await pool.query('SELECT file_path FROM general_documents WHERE id = ?', [id]);
+        const [rows] = await pool.query('SELECT file_path, original_name FROM general_documents WHERE id = ?', [id]);
         if (rows.length === 0) {
             return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
         }
+        
+        const { file_path, original_name } = rows[0];
+
         // Delete file from disk
-        const filePath = path.join(process.cwd(), 'public', rows[0].file_path);
+        const filePath = path.join(process.cwd(), 'public', file_path);
         try { await fs.unlink(filePath); } catch { }
+
+        // Forward deletion to AI Engine RAG pipeline (non-blocking)
+        const aiEngineUrl = process.env.AI_ENGINE_URL || 'http://127.0.0.1:8000';
+        try {
+            const ragRes = await fetch(`${aiEngineUrl}/api/rag/document?filename=${encodeURIComponent(original_name)}`, {
+                method: 'DELETE',
+                signal: AbortSignal.timeout(5000),
+            });
+            if (!ragRes.ok) {
+                console.warn('[RAG Delete] Warning: API returned', ragRes.status);
+            } else {
+                const ragData = await ragRes.json();
+                console.log(`[RAG Delete] OK — ${ragData.chunks_removed ?? 0} chunks removed for '${original_name}'.`);
+            }
+        } catch (ragErr) {
+            console.warn('[RAG Delete] Warning: Could not reach AI Engine:', ragErr.message);
+        }
 
         await pool.query('DELETE FROM general_documents WHERE id = ?', [id]);
         return NextResponse.json({ success: true, message: 'Document deleted.' });

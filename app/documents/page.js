@@ -101,7 +101,7 @@ export default function DocumentsPage() {
 
     return (
         <>
-            <Header title="Documents" subtitle="All tracked documents in the system" />
+            <Header title="Documents" />
             <main style={{ padding: '28px 28px', flex: 1 }}>
 
                 {/* Toolbar */}

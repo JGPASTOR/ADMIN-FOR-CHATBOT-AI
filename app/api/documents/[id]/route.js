@@ -14,7 +14,7 @@ function parseDoc(row) {
 export async function GET(req, { params }) {
     try {
         const { id } = await params;
-        const [rows] = await pool.query('SELECT * FROM documents WHERE id = ?', [id]);
+        const [rows] = await pool.query('SELECT * FROM documents WHERE id = ? OR slug = ?', [id, id]);
         if (!rows.length) return NextResponse.json({ error: 'Not found' }, { status: 404 });
         return NextResponse.json(parseDoc(rows[0]));
     } catch (err) {
@@ -39,16 +39,16 @@ export async function PUT(req, { params }) {
         is_public=?, created_at=?, created_by=?, validated_at=?,
         validated_by=?, document_type=?, user_retention=?, office_retention=?,
         overall_days_onprocess=?, document_completed_status=?, details=?
-       WHERE id=?`,
+       WHERE id=? OR slug=?`,
             [slug, title, agency, office, subject, file_type,
                 is_public ? 1 : 0, created_at, created_by, validated_at, validated_by,
                 document_type, user_retention, office_retention, overall_days_onprocess,
                 document_completed_status ? 1 : 0,
                 details ? JSON.stringify(details) : null,
-                id]
+                id, id]
         );
 
-        const [rows] = await pool.query('SELECT * FROM documents WHERE id = ?', [id]);
+        const [rows] = await pool.query('SELECT * FROM documents WHERE id = ? OR slug = ?', [id, id]);
         if (!rows.length) return NextResponse.json({ error: 'Not found' }, { status: 404 });
         return NextResponse.json(parseDoc(rows[0]));
     } catch (err) {
@@ -60,7 +60,7 @@ export async function PUT(req, { params }) {
 export async function DELETE(req, { params }) {
     try {
         const { id } = await params;
-        const [result] = await pool.query('DELETE FROM documents WHERE id = ?', [id]);
+        const [result] = await pool.query('DELETE FROM documents WHERE id = ? OR slug = ?', [id, id]);
         if (result.affectedRows === 0) return NextResponse.json({ error: 'Not found' }, { status: 404 });
         return NextResponse.json({ success: true });
     } catch (err) {

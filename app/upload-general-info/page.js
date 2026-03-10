@@ -88,7 +88,7 @@ export default function UploadGeneralInfoPage() {
 
     return (
         <>
-            <Header title="Upload General Information" subtitle="Upload and manage general documents" />
+            <Header title="Upload General Information" />
             <main style={{ padding: '22px 28px', flex: 1 }}>
 
                 {/* ── Upload Zone ── */}
